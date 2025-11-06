@@ -1,20 +1,19 @@
-import React, { useContext } from "react";
-import {postContext} from '../context/PostContext';
-import ToggleView from "./ToggleView";
+import React from "react";
 
-export default function Header() {
-    const {dispatch} = useContext(postContext);
+const Header = ({ onToggleView, onOpenFeedback, isCompact }) => {
+  return (
+    <header className="app-header">
+      <h1>React Posts Dashboard</h1>
+      <div className="header-controls">
+        <button className="toggle-view-btn" onClick={onToggleView}>
+          {isCompact ? "Click to View" : "Click to Compact"}
+        </button>
+        <button className="feedback-btn" onClick={onOpenFeedback}>
+          We Are Listening
+        </button>
+      </div>
+    </header>
+  );
+};
 
-    return (
-       <header className="app-header">
-           <h1>Posts Viewer</h1>
-           <div className="header-controls">
-             <ToggleView />
-                <button className="feedback-btn"
-                   onClick={() => dispatch ({type : 'toggle_feedback'})}>
-                  We are Listening
-                </button>    
-           </div>
-       </header>
-    );
-}
+export default Header;

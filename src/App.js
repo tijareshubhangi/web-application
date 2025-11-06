@@ -1,31 +1,43 @@
-import './App.css';
-import Header from './components/Header';
-import CardList from './components/CardList';
-import React, { useContext, useEffect } from 'react';
-import Pagination from './components/Pagination';
-import FeedbackModel from './components/FeedbackModel';
-import { PostContext } from './context/PostContext';
-import LoadingScreen from './components/LoadingScreen';
+import React, { useEffect, useState } from "react";
+import "./App.css";
+import Header from "./components/Header";
+import CardList from "./components/CardList";
+import Pagination from "./components/Pagination";
+import FeedbackModal from "./components/FeedbackModal";
+import LoadingScreen from "./components/LoadingScreen";
+
+import { useDispatch, useSelector } from "react-redux";
+import { loadPostsWithDelay } from "./store";
+
 function App() {
- 
-const {state, dispatch, loadPosts} = useContext(PostContext);
-const { loading } = state;
+  const dispatch = useDispatch();
+  const loading = useSelector((state) => state.postsState.loading);
 
-useEffect(()=>
-  {loadPosts()},
- []);
+  // Local state for modal open/close and view toggle
+  const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
+  const [isCompact, setIsCompact] = useState(false);
 
- if(loading) return <LoadingScreen/>
+  useEffect(() => {
+    dispatch(loadPostsWithDelay());
+  }, [dispatch]);
+
+  if (loading) return <LoadingScreen />;
+
   return (
-      <div className='app-container'>
-           <Header/>
-            <main>
-              <CardList/>
-              <Pagination/>
-            </main>
-           <FeedbackModel/>
-      </div>
-
+    <div className="app-container">
+      <Header
+        onToggleView={() => setIsCompact(!isCompact)}
+        onOpenFeedback={() => setIsFeedbackOpen(true)}
+        isCompact={isCompact}
+      />
+      <main>
+        <CardList isCompact={isCompact} />
+        <Pagination />
+      </main>
+      {isFeedbackOpen && (
+        <FeedbackModal isOpen={isFeedbackOpen} onClose={() => setIsFeedbackOpen(false)} />
+      )}
+    </div>
   );
 }
 

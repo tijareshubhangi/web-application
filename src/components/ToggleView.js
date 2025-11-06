@@ -1,21 +1,18 @@
 import React from "react";
-import {postContext} from '../context/PostContext';
+import { useSelector, useDispatch } from "react-redux";
+import { toggleView } from "../store/postsSlice";
 
 export default function ToggleView() {
-    const {state, dispatch} = React.useContext(postContext);
+  const view = useSelector((s) => s.postsState.view);
+  const dispatch = useDispatch();
 
-    return (
-       <button className="toggle-view-btn"
-           onClick={()=> dispatch({type: 'toggle_view'})}
-             title=" Toggle card view"
-       >
-         {
-                state.view === 'card' ? 'Switch to Compact View' : 'Switch to Card View'
-            }  
-       </button>
-    );
+  return (
+    <button
+      className="toggle-view-btn"
+      onClick={() => dispatch(toggleView())}
+      title="Toggle card view"
+    >
+      {view === "card" ? "Switch to Compact View" : "Switch to Card View"}
+    </button>
+  );
 }
-
-
-
- 

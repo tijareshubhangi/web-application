@@ -1,23 +1,36 @@
-import React, { useContext } from "react";
-import CardItem from "./CardItem";
-import {PostContext} from '../context/PostContext';
+import React from "react";
+import { useSelector, useDispatch } from "react-redux";
+import { removePost } from "../store/postsSlice"; 
 
-export default function CardList() {
-   const {state, POSTER_PER_PAGE} = useContext(PostContext);
-   const[posts, CurrentPage] = state;
+const CardList = ({ isCompact }) => {
+  const dispatch = useDispatch();
+  const { posts, currentPage, posterPerPage } = useSelector(
+    (state) => state.postsState
+  );
 
-   const startIndex = (CurrentPage - 1) * POSTER_PER_PAGE;
-   const pagePosts = posts.slice(startIndex, startIndex + POSTER_PER_PAGE);
+  const startIndex = (currentPage - 1) * posterPerPage;
+  const endIndex = startIndex + posterPerPage;
+  const visiblePosts = posts.slice(startIndex, endIndex);
 
-    return 
-    (
-     <div className="card-list">
-            {pagePosts.length === 0 ?  (
-               <p> No posts to display</p>
-            ) :    (
-                pagePosts.map(post => <CardItem key={post.id} post={post}/>)
-        
-        )}
-            </div>        
-    );
-}
+  return (
+    <div className="card-list">
+      {visiblePosts.map((post) => (
+        <div
+          key={post.id}
+          className={`card-item ${isCompact ? "compact" : ""}`}
+        >
+          <button
+            className="remove-btn"
+            onClick={() => dispatch(removePost(post.id))} 
+          >
+            ✕
+          </button>
+          <h3>{post.title}</h3>
+          <p>{post.body}</p>
+        </div>
+      ))}
+    </div>
+  );
+};
+
+export default CardList;

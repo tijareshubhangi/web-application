@@ -1,32 +1,40 @@
 import React from "react";
-import {PostContext} from '../context/PostContext';
+import { useSelector, useDispatch } from "react-redux";
+import { setPage } from "../store/postsSlice";
 
 export default function Pagination() {
-    const {state, dispatch, POSTER_PER_PAGE} = useContext(PostContext);
-    const {post, currentPage} = state;
+  const dispatch = useDispatch();
+  const { posts, currentPage, posterPerPage } = useSelector((s) => s.postsState);
+  const totalPages = Math.max(1, Math.ceil(posts.length / posterPerPage));
+  const pages = Array.from({ length: totalPages }, (_, i) => i + 1);
 
-    const totalpages = Math.max(1, Math.ceil(posts.length / POSTER_PER_PAGE));
-    const changePage = (p) =>
-        {
-             if (p >= 1 && p <= totalpages) return;
-             dispatch({type: 'set-page', payload: p});
-        }
-    const pages = [];
-    for (let i = 1; i <= totalpages; i++)
-        pages.push(i);
-    
-    return(
-        <div className="pagination">
-            <button onClick={() => changePage(currentPage - 1)}>disable={currentPage === 1}
-                prev
-            </button>
-            
-            {
-                pages.map(p => <button key={p} className={p === currentPage ? 'active' : ''}
-               onClick={() => changePage(p)}>{p}</button>)
-            }
+  const changePage = (p) => {
+    if (p < 1 || p > totalPages) return;
+    dispatch(setPage(p));
+  };
 
-            <button onClick={()=> changePage(currentPage + 1)} disabled={currentPage === totalpages}>next</button>
-        </div>
-        
-    )
+  return (
+    <div className="pagination">
+      <button disabled={currentPage === 1} onClick={() => changePage(currentPage - 1)}>
+        Prev
+      </button>
+
+      {pages.map((p) => (
+        <button
+          key={p}
+          className={p === currentPage ? "active" : ""}
+          onClick={() => changePage(p)}
+        >
+          {p}
+        </button>
+      ))}
+
+      <button
+        disabled={currentPage === totalPages}
+        onClick={() => changePage(currentPage + 1)}
+      >
+        Next
+      </button>
+    </div>
+  );
+}
