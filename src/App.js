@@ -1,24 +1,31 @@
-import logo from './logo.svg';
 import './App.css';
-
+import Header from './components/Header';
+import CardList from './components/CardList';
+import React, { useContext, useEffect } from 'react';
+import Pagination from './components/Pagination';
+import FeedbackModel from './components/FeedbackModel';
+import { PostContext } from './context/PostContext';
+import LoadingScreen from './components/LoadingScreen';
 function App() {
+ 
+const {state, dispatch, loadPosts} = useContext(PostContext);
+const { loading } = state;
+
+useEffect(()=>
+  {loadPosts()},
+ []);
+
+ if(loading) return <LoadingScreen/>
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
+      <div className='app-container'>
+           <Header/>
+            <main>
+              <CardList/>
+              <Pagination/>
+            </main>
+           <FeedbackModel/>
+      </div>
+
   );
 }
 
